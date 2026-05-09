@@ -1,0 +1,46 @@
+---
+const { title = 'Labs', posts = [] } = Astro.props;
+
+function postUrl(post) {
+	return `${post.pathname}/`;
+}
+
+function thumbnailFor(post) {
+	const imageBlock = post.blocks?.find((block) => block.type === 'image' && block.image);
+	const videoBlock = post.blocks?.find((block) => block.type === 'video' && block.image);
+	return imageBlock?.image || post.image || videoBlock?.image || '';
+}
+---
+
+<section class="w-full">
+	<div class="mx-auto w-[980px] max-w-[calc(100vw-40px)] pt-[28px] pb-[25px]">
+		<div class="grid grid-cols-1 gap-x-[32px] gap-y-[32px] md:grid-cols-3">
+			{
+				posts.map((post) => {
+					const thumbnail = thumbnailFor(post);
+					return (
+						<article class="h-[100px] overflow-hidden border border-[#b9b9b9]/75 bg-[#f6f6f6] text-black">
+							<a href={postUrl(post)} class="grid h-full grid-cols-[1fr_52px]">
+								<div class="min-w-0 px-[16px] pt-[12px] pb-[12px]">
+									<h2 class="line-clamp-3 text-[14px] leading-[1.2] font-normal text-current hover:text-[#1D67CD]">{post.title}</h2>
+									<div class="mt-[8px] flex items-center gap-[7px] text-[12px] leading-[1.2] text-black">
+										<img
+											src="https://static.wixstatic.com/media/1d3de1_e69b5e4c7ee242278dca979ed160f54d~mv2.jpg/v1/fill/w_96,h_96,al_c,q_90/file.webp"
+											alt=""
+											loading="lazy"
+											class="h-[18px] w-[18px] rounded-full object-cover"
+										/>
+										<span class="truncate">{post.author || 'Eli the Computer Guy'}</span>
+									</div>
+								</div>
+								<div class="h-[52px] w-[52px] overflow-hidden bg-zinc-200">
+									{thumbnail && <img src={thumbnail} alt="" loading="lazy" class="h-full w-full object-cover" />}
+								</div>
+							</a>
+						</article>
+					);
+				})
+			}
+		</div>
+	</div>
+</section>

@@ -1,0 +1,217 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import BlogListing from '../components/BlogListing.astro';
+import LabListing from '../components/LabListing.astro';
+import pages from '../data/site-pages.json';
+
+export function getStaticPaths() {
+	return pages.map((page) => ({
+		params: { slug: page.pathname.replace(/^\//, '') },
+		props: { page },
+	}));
+}
+
+const { page } = Astro.props;
+const allPages = pages;
+const posts = allPages
+	.filter((item) => item.section === 'Class Video')
+	.sort((a, b) => Date.parse(b.datePublished || b.date || 0) - Date.parse(a.datePublished || a.date || 0));
+const categories = allPages.filter((item) => item.section === 'Category');
+const isBlogIndex = page.pathname === '/blog';
+const isCategory = page.section === 'Category';
+const isPost = page.section === 'Class Video' && page.pathname.startsWith('/post/');
+const isListing = isBlogIndex || isCategory || page.section === 'Labs';
+const isLabsPage = page.section === 'Labs';
+const blogNavCategories = ['Python', 'Cybersecurity', 'Linux', 'Systems Architecture', 'Javascript']
+	.map((name) => categories.find((category) => category.title === name))
+	.filter(Boolean);
+const relatedPosts = isCategory
+	? posts.filter((post) => {
+			const categoryName = page.title.toLowerCase();
+			return post.categories?.some((category) => category.toLowerCase() === categoryName);
+		})
+	: [];
+const postsByTitle = new Map(posts.map((post) => [post.title, post]));
+const labPosts = isLabsPage ? [...new Set(page.lines.filter((line) => postsByTitle.has(line)))].map((title) => postsByTitle.get(title)).filter(Boolean) : [];
+const shouldShowContentTitle = page.section !== 'Page';
+
+function isUrl(line) {
+	return /^https?:\/\//.test(line);
+}
+
+function isHeading(line) {
+	return line.endsWith(':') || ['Money... ???', 'Will Students Get a Job... ???', 'What Are We Looking At...???'].includes(line);
+}
+
+function youtubeEmbedUrl(videoId) {
+	return `https://www.youtube.com/embed/${videoId}`;
+}
+
+function videoIdFor(item) {
+	return item.videoId || item.blocks?.find((block) => block.type === 'video' && block.videoId)?.videoId || '';
+}
+
+const pageVideoId = !isPost ? videoIdFor(page) : '';
+---
+
+<SiteLayout title={`${page.title} | Silicon Dojo`} description={page.summary || page.title}>
+	<article class="flex flex-col gap-8">
+		{isBlogIndex && <BlogListing title="All Posts" posts={posts} categories={categories} />}
+
+		{isCategory && <BlogListing title={page.title} posts={relatedPosts} categories={categories} />}
+
+		{isLabsPage && <LabListing title={page.title === 'Labs' ? 'Labs' : page.title.replace(/^Labs - /, '')} posts={labPosts} />}
+
+		{
+			isPost && (
+				<section class="w-full">
+					<div class="mx-auto flex w-[940px] max-w-[calc(100vw-40px)] items-center gap-8 overflow-hidden pt-[18px] text-[14px] leading-[1.4] text-black">
+						<a href="/blog/" class="shrink-0 text-black hover:text-[#1D67CD]">All Posts</a>
+						{blogNavCategories.map((category) => (
+							<a href={`${category.pathname}/`} class="shrink-0 text-black hover:text-[#1D67CD]">
+								{category.title}
+							</a>
+						))}
+						<div class="ml-auto shrink-0" aria-hidden="true">
+							<svg class="h-[19px] w-[19px] fill-black" viewBox="0 0 19 19">
+								<path d="M12.86 11.86 15.86 14.86a.2.2 0 0 1 0 .28l-.72.72a.2.2 0 0 1-.28 0l-3-3A5.47 5.47 0 0 1 8.5 14 5.5 5.5 0 1 1 14 8.5a5.47 5.47 0 0 1-1.14 3.36ZM8.5 13A4.5 4.5 0 1 0 8.5 4a4.5 4.5 0 0 0 0 9Z"></path>
+							</svg>
+						</div>
+					</div>
+
+					<article class="mx-auto mt-[48px] w-[940px] max-w-[calc(100vw-40px)] border border-[#d6d6d6] bg-[#f6f6f6] px-[99px] pt-[62px] pb-[60px] text-black max-md:px-6">
+						<div class="flex items-center gap-3 text-[14px] leading-[1.4] text-black">
+							<img
+								src="https://static.wixstatic.com/media/1d3de1_e69b5e4c7ee242278dca979ed160f54d~mv2.jpg/v1/fill/w_96,h_96,al_c,q_90/file.webp"
+								alt=""
+								loading="lazy"
+								class="h-8 w-8 rounded-full object-cover"
+							/>
+							<span>{page.author || 'Eli the Computer Guy'}</span>
+							<span aria-hidden="true">·</span>
+							<span>{page.date}</span>
+						</div>
+						<h1 class="mt-[32px] text-[40px] leading-[1.2] font-normal text-black">{page.title}</h1>
+
+						<div class="mt-[22px] text-[18px] leading-[1.45] text-black">
+							{
+								(page.blocks?.length ? page.blocks : page.lines.map((line) => ({ type: isUrl(line) ? 'link' : isHeading(line) ? 'heading' : 'paragraph', text: line, href: line }))).map((block) => {
+									if (block.type === 'video') {
+										return (
+											<div class="mt-[30px] mb-[22px]">
+												<div class="aspect-video w-full overflow-hidden bg-black">
+													{block.videoId ? (
+														<iframe
+															src={youtubeEmbedUrl(block.videoId)}
+															title={page.title}
+															loading="lazy"
+															allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+															allowfullscreen
+															class="h-full w-full border-0"
+														></iframe>
+													) : (
+														block.image && <img src={block.image} alt="" class="h-full w-full object-cover" />
+													)}
+												</div>
+											</div>
+										);
+									}
+
+									if (block.type === 'space') {
+										return <div class="h-[24px]"></div>;
+									}
+
+									if (block.type === 'image') {
+										return (
+											<figure class="my-[28px]">
+												<img src={block.image} alt={block.alt || ''} loading="lazy" class="mx-auto h-auto w-full object-contain" />
+											</figure>
+										);
+									}
+
+									if (block.type === 'code') {
+										return (
+											<pre class="my-[12px] overflow-x-auto whitespace-pre-wrap bg-white px-[20px] py-[16px] font-mono text-[16px] leading-[1.5] text-black">
+												<code>{block.text}</code>
+											</pre>
+										);
+									}
+
+									if (block.type === 'heading') {
+										return <h2 class="mt-[4px] mb-[4px] text-[30px] leading-[1.2] font-normal text-black">{block.text}</h2>;
+									}
+
+									if (block.type === 'list') {
+										return (
+											<ul class="my-[8px] ml-[1.5em] list-disc space-y-[2px]">
+												{block.items.map((item) => (
+													<li>{item}</li>
+												))}
+											</ul>
+										);
+									}
+
+									if (block.type === 'link') {
+										return (
+											<p class="my-[4px]">
+												<a href={block.href} class="break-words text-black underline underline-offset-4 hover:text-[#1D67CD]">
+													{block.text}
+												</a>
+											</p>
+										);
+									}
+
+									return <p class="my-[8px]">{block.text}</p>;
+								})
+							}
+						</div>
+					</article>
+				</section>
+			)
+		}
+
+		{
+			!isListing && !isPost && (
+				<div class="flex flex-col gap-4 text-[18px] leading-[1.3] text-black">
+					{
+						shouldShowContentTitle && (
+							<h1 class="mb-2 w-[min(980px,calc(100vw-40px))] max-w-none px-0 text-[50px] leading-[1.1] font-normal text-black">{page.title}</h1>
+						)
+					}
+					{
+						pageVideoId && (
+							<div class="ml-[170px] aspect-video max-w-[629px] overflow-hidden bg-black">
+								<iframe
+									src={youtubeEmbedUrl(pageVideoId)}
+									title={page.title}
+									loading="lazy"
+									allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+									allowfullscreen
+									class="h-full w-full border-0"
+								></iframe>
+							</div>
+						)
+					}
+					{page.lines.map((line, index) => {
+						if (isUrl(line)) {
+							return (
+								<p class="ml-[170px] max-w-[629px]">
+									<a href={line} class="break-words text-black underline underline-offset-4 hover:text-[#1D67CD]">
+										{line}
+									</a>
+								</p>
+							);
+						}
+
+						if (isHeading(line)) {
+							return <h2 class:list={['w-[min(980px,calc(100vw-40px))] max-w-none text-[50px] leading-[1.1] font-normal text-black', index === 0 ? 'pt-0' : 'pt-8']}>{line}</h2>;
+						}
+
+						return <p class="ml-[170px] max-w-[629px]">{line}</p>;
+					})}
+				</div>
+			)
+		}
+
+	</article>
+</SiteLayout>

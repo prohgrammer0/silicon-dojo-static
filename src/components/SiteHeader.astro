@@ -1,0 +1,40 @@
+---
+const navItems = [
+	{ href: '/', label: 'Home' },
+	{ href: '/about/', label: 'About' },
+	{ href: 'https://github.com/SiliconDojo/In-Person-Classes/tree/main', label: 'GitHub' },
+	{ href: '/labs/', label: 'Labs' },
+	{ href: '/blog/', label: 'Class Videos' },
+];
+---
+
+<header class="bg-black text-[#f6f6f6]">
+	<div class="flex w-full flex-col">
+		<div class="flex min-h-[109px] items-start gap-8 px-[10px] pt-[14px]">
+			<a href="/" class="w-[467px] shrink-0 font-sans text-[64px] leading-[1] font-normal tracking-normal text-[#f6f6f6] sm:text-[77px]">
+				Silicon Dojo
+			</a>
+			<form action="/search/" class="mt-[23px] hidden h-10 w-[317px] items-center overflow-hidden rounded-md border border-[#3d9be9] bg-white md:flex">
+				<input
+					type="search"
+					name="q"
+					placeholder="Search"
+					aria-label="Search"
+					class="min-w-0 flex-1 bg-white px-4 py-2 text-base text-zinc-800 outline-none"
+				/>
+				<button type="submit" class="px-4 py-2 text-[#1D67CD]" aria-label="Search">
+					Search
+				</button>
+			</form>
+		</div>
+		<nav aria-label="Primary navigation" class="flex min-h-[39px] flex-wrap items-center justify-between gap-x-8 gap-y-2 bg-[#f6f6f6] px-[56px] text-base tracking-[0.05em] text-black">
+			{
+				navItems.map((item) => (
+					<a href={item.href} class="text-black hover:text-[#1D67CD]">
+						{item.label}
+					</a>
+				))
+			}
+		</nav>
+	</div>
+</header>

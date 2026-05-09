@@ -1,0 +1,79 @@
+---
+const { title = 'All Posts', posts = [], categories = [] } = Astro.props;
+const categoryOrder = ['Python', 'Cybersecurity', 'Linux', 'Systems Architecture', 'Javascript'];
+const visibleCategories = categoryOrder
+	.map((name) => categories.find((category) => category.title === name))
+	.filter(Boolean);
+
+function postUrl(post) {
+	return `${post.pathname}/`;
+}
+
+function thumbnailFor(post) {
+	const videoBlock = post.blocks?.find((block) => block.type === 'video' && block.image);
+	return post.image || videoBlock?.image || '';
+}
+---
+
+<section class="w-full">
+	<div class="mx-auto flex w-[940px] max-w-[calc(100vw-40px)] items-center gap-8 overflow-hidden pt-[18px] text-[14px] leading-[1.4] text-black">
+		<a href="/blog/" class="shrink-0 text-black hover:text-[#1D67CD]">All Posts</a>
+		{
+			visibleCategories.map((category) => (
+				<a href={`${category.pathname}/`} class="shrink-0 text-black hover:text-[#1D67CD]">
+					{category.title}
+				</a>
+			))
+		}
+		<div class="ml-auto shrink-0" aria-hidden="true">
+			<svg class="h-[19px] w-[19px] fill-black" viewBox="0 0 19 19">
+				<path d="M12.86 11.86 15.86 14.86a.2.2 0 0 1 0 .28l-.72.72a.2.2 0 0 1-.28 0l-3-3A5.47 5.47 0 0 1 8.5 14 5.5 5.5 0 1 1 14 8.5a5.47 5.47 0 0 1-1.14 3.36ZM8.5 13A4.5 4.5 0 1 0 8.5 4a4.5 4.5 0 0 0 0 9Z"></path>
+			</svg>
+		</div>
+	</div>
+
+	<div class="mx-auto mt-[68px] w-[940px] max-w-[calc(100vw-40px)]">
+		<h1 class="text-[40px] leading-[1.2] font-normal text-black">{title}</h1>
+
+		<div class="mt-[68px] flex flex-col gap-[33px]">
+			{
+				posts.map((post) => {
+					const thumbnail = thumbnailFor(post);
+					return (
+						<article class="grid min-h-[185px] grid-cols-1 border border-[#d6d6d6] bg-[#f6f6f6] text-black md:grid-cols-[326px_1fr]">
+							<a href={postUrl(post)} class="relative block h-[185px] w-full overflow-hidden bg-zinc-200 md:w-[326px]">
+								{thumbnail && <img src={thumbnail} alt="" loading="lazy" class="h-full w-full object-cover" />}
+								<span class="absolute top-1/2 left-1/2 grid h-[58px] w-[58px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/70" aria-hidden="true">
+									<svg class="ml-1 h-7 w-7 fill-white" viewBox="0 0 24 24">
+										<path d="M8 5v14l11-7z"></path>
+									</svg>
+								</span>
+							</a>
+							<div class="flex min-h-[185px] flex-col px-[36px] py-[25px]">
+								<div class="flex items-center gap-3 text-[12px] leading-[1.4] text-black">
+									<img
+										src="https://static.wixstatic.com/media/1d3de1_e69b5e4c7ee242278dca979ed160f54d~mv2.jpg/v1/fill/w_96,h_96,al_c,q_90/file.webp"
+										alt=""
+										loading="lazy"
+										class="h-8 w-8 rounded-full object-cover"
+									/>
+									<div class="flex flex-col">
+										<span>{post.author || 'Eli the Computer Guy'}</span>
+										<span>{[post.date, post.readTime].filter(Boolean).join(' · ')}</span>
+									</div>
+								</div>
+								<a href={postUrl(post)} class="mt-[22px] text-[28px] leading-[1.18] font-normal text-current hover:text-[#1D67CD]">{post.title}</a>
+								<div class="mt-auto border-t border-[#d6d6d6] pt-[13px]">
+									<div class="flex justify-between">
+										<span class="h-[8px] w-[40px] bg-[#dedede]"></span>
+										<span class="h-[8px] w-[40px] bg-[#dedede]"></span>
+									</div>
+								</div>
+							</div>
+						</article>
+					);
+				})
+			}
+		</div>
+	</div>
+</section>

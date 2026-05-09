@@ -1,17 +1,52 @@
 ---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import pages from '../data/site-pages.json';
 
+const inPersonClasses = pages
+	.filter((page) => page.section === 'Class Video')
+	.filter((page) => page.categories?.includes('In Person Class'))
+	.sort((a, b) => Date.parse(b.datePublished || b.date || 0) - Date.parse(a.datePublished || a.date || 0));
+
+function thumbnailFor(post) {
+	const videoBlock = post.blocks?.find((block) => block.type === 'video' && block.image);
+	return post.image || videoBlock?.image || '';
+}
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<SiteLayout
+	title="Silicon Dojo"
+	description="A static Astro rebuild foundation for Silicon Dojo labs, class videos, and practical technology education."
+>
+	<section class="mx-auto w-[940px] max-w-[calc(100vw-40px)] pb-10 text-black">
+		<div class="pt-[10px] text-center">
+			<h1 class="text-[42px] leading-[1.2] font-bold text-black">Upcoming Events</h1>
+			<p class="mt-[86px] text-[20px] leading-[1.4] font-bold text-black">No events at the moment</p>
+		</div>
+
+		<section class="mt-[80px]">
+			<h2 class="text-center text-[42px] leading-[1.2] font-bold text-black">In Person Classes</h2>
+			<div class="mt-[32px] grid grid-cols-1 gap-x-[10px] gap-y-[10px] md:grid-cols-3">
+				{
+					inPersonClasses.map((post) => {
+						const thumbnail = thumbnailFor(post);
+						return (
+							<article class="block min-h-[314px] border border-[#b9b9b9] bg-[#f6f6f6] text-black">
+								<a href={`${post.pathname}/`} class="relative block h-[173px] overflow-hidden bg-zinc-200">
+									{thumbnail && <img src={thumbnail} alt="" loading="lazy" class="h-full w-full object-cover" />}
+									<span class="absolute top-1/2 left-1/2 grid h-[58px] w-[58px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/70" aria-hidden="true">
+										<svg class="ml-1 h-7 w-7 fill-white" viewBox="0 0 24 24">
+											<path d="M8 5v14l11-7z"></path>
+										</svg>
+									</span>
+								</a>
+								<a href={`${post.pathname}/`} class="block px-[16px] pt-[28px] pb-[24px] text-[24px] leading-[1.28] font-bold text-current hover:text-[#1D67CD]">
+									{post.title}
+								</a>
+							</article>
+						);
+					})
+				}
+			</div>
+		</section>
+	</section>
+</SiteLayout>
